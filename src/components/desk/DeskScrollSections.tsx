@@ -6,6 +6,7 @@ import {
   Briefcase,
   Crown,
   FileText,
+  GitPullRequest,
   Folder,
   Gamepad2,
   GitBranch,
@@ -58,6 +59,7 @@ import minimaxImg from "@/assets/desk/minimax.webp";
 import minimaxGif from "@/assets/desk/minimax_slower.gif";
 import pygitProjectImg from "@/assets/desk/pygit.webp";
 import { CutoutImage } from "./CutoutImage";
+import { OpenSourcePanel } from "./OpenSourcePanel";
 import { FlyInOrigamiBird } from "./OrigamiBird";
 import { RamenBowl } from "./RamenBowl";
 
@@ -776,6 +778,16 @@ export function WorkSection() {
       ],
     },
     {
+      id: "open-source",
+      title: "Open Source",
+      subtitle: "Pull requests to Milvus, Ray and Temporal",
+      icon: GitPullRequest,
+      accent: "bg-[#b8e0c2] ring-[#97cca4]/70",
+      iconTone: "text-[#2f6b45]",
+      // no regular entries: <OpenSourcePanel /> renders it from src/data/openSource.ts
+      entries: [],
+    },
+    {
       id: "resume",
       title: "Resume",
       subtitle: "View and download resume",
@@ -1166,6 +1178,7 @@ export function WorkSection() {
                   ← Back to history
                 </button>
 
+                {activeHistoryFolder.id === "open-source" && <OpenSourcePanel />}
                 {activeHistoryFolder.entries.map((entry) => (
                   <div key={entry.id} className="mt-3">
                     {entry.id === "resume-view" ? (
