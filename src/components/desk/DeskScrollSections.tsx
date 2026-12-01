@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -58,13 +58,24 @@ import constructureImg from "@/assets/desk/constructure.webp";
 import minimaxImg from "@/assets/desk/minimax.webp";
 import minimaxGif from "@/assets/desk/minimax_slower.gif";
 import pygitProjectImg from "@/assets/desk/pygit.webp";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 import { CutoutImage } from "./CutoutImage";
 import { OpenSourcePanel } from "./OpenSourcePanel";
 import { FlyInOrigamiBird } from "./OrigamiBird";
 import { RamenBowl } from "./RamenBowl";
 
 const ABOUT_COPY =
-  "Software engineer and systems builder focused on scalable backend infrastructure, AI-powered applications, and developer-first products. Experienced in full-stack development, LLM systems, and performance-driven engineering, with a passion for building thoughtful, high-impact technology.";
+  "I'm a backend engineer who loves the parts of software nobody sees: the systems underneath that keep everything fast, reliable and running at scale. Most of my time goes into AI infrastructure and backend systems, and there's always something new being built on the side."
+
+/** Address that opens Work → History → Open Source (shareable, e.g. ayushkashyap.me/#open-source). */
+const OPEN_SOURCE_HASH = "#open-source";
+
+/** Updates the URL to #open-source; WorkSection listens for that, opens the folder and scrolls to it. */
+function openOpenSourceFolder() {
+  history.pushState(null, "", OPEN_SOURCE_HASH);
+  // pushState doesn't fire hashchange on its own, so announce it ourselves
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
 const resumePdf = "/resume.pdf";
 
 const SKILL_ICONS: Record<string, IconType> = {
@@ -164,7 +175,7 @@ export function AboutSection() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid items-start gap-10 lg:grid-cols-[220px_1fr_260px] lg:gap-12">
-          <figure className="mx-auto w-[min(220px,78vw)] shrink-0 sm:mx-0 sm:w-[200px] md:w-[228px]">
+          <figure className="mx-auto w-[min(220px,78vw)] shrink-0 sm:mx-0 sm:w-[200px] md:w-[228px] lg:self-center">
             <div
               className="relative rounded-[3px] bg-[oklch(0.99_0.005_90)] p-2.5 pb-7 shadow-[0_10px_28px_rgba(40,35,30,0.12),0_1px_0_oklch(0_0_0_/0.05)] ring-1 ring-foreground/[0.06]"
               style={{ transform: "rotate(-2.25deg)" }}
@@ -197,9 +208,24 @@ export function AboutSection() {
             <p className="font-newsreader mt-6 text-lg leading-[1.82] text-foreground/[0.88] sm:text-xl md:leading-[1.78]">
               {ABOUT_COPY}
             </p>
+            <p className="font-newsreader mt-4 text-lg leading-[1.82] text-foreground/[0.88] sm:text-xl md:leading-[1.78]">
+              I also spend a lot of time{" "}
+              <a
+                href={OPEN_SOURCE_HASH}
+                onClick={(e) => {
+                  e.preventDefault();
+                  openOpenSourceFolder();
+                }}
+                className="marker-link"
+              >
+                contributing to open source
+              </a>
+              , working on real systems that run at scale. And when I&apos;m not coding, I&apos;m
+              probably watching Barça, still waiting for that sixth Champions League.
+            </p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[260px] lg:mx-0 lg:pt-4">
+          <div className="relative mx-auto w-full max-w-[260px] lg:mx-0 lg:self-center lg:pt-4">
             <div
               onMouseEnter={() => !isMobile && setFolderOpen(true)}
               onMouseLeave={() => !isMobile && setFolderOpen(false)}
@@ -825,6 +851,20 @@ export function WorkSection() {
     null,
   );
   const activeHistoryFolder = historyFolders.find((folder) => folder.id === activeHistoryFolderId) ?? null;
+
+  // #open-source in the URL (About link, or a shared link) → open that folder and glide to it
+  useEffect(() => {
+    const sync = () => {
+      if (window.location.hash !== OPEN_SOURCE_HASH) return;
+      setActivePane("history");
+      setActiveHistoryFolderId("open-source");
+      const work = document.getElementById("work");
+      if (work) smoothScrollTo(work.getBoundingClientRect().top + window.scrollY);
+    };
+    sync(); // page opened directly on /#open-source
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
 
   return (

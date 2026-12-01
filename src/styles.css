@@ -202,6 +202,29 @@
   .origami-wing-near, .origami-wing-far, .origami-body, .origami-wing-shade { animation: none; }
 }
 
+/* Inline link that gets "highlighted with a marker" on hover. A dotted underline
+   keeps it discoverable on touch screens, where there is no hover. */
+.marker-link {
+  color: var(--foreground);
+  text-decoration: underline dotted oklch(0.22 0 0 / 0.35);
+  text-underline-offset: 4px;
+  background-image: linear-gradient(transparent 55%, var(--sticky-yellow) 55%, var(--sticky-yellow) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), text-decoration-color 0.2s;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.marker-link:hover,
+.marker-link:focus-visible {
+  background-size: 100% 100%;
+  text-decoration-color: transparent;
+}
+.marker-link::after { content: " \2197"; font-size: 0.8em; opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) {
+  .marker-link { transition: none; }
+}
+
 /* Hide scrollbar */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
